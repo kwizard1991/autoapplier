@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Autoapplier: discover, verify, apply",
+    "locale": "en",
+    "output": "docs/architecture.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "leads",
+      "type": "external",
+      "label": "Job leads",
+      "sublabel": "Boards / feeds / imports"
+    },
+    {
+      "id": "discovery",
+      "type": "backend",
+      "label": "Discovery",
+      "sublabel": "Search + employer verification"
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "Candidate queue",
+      "sublabel": "Version 1 JSON handoff"
+    },
+    {
+      "id": "application",
+      "type": "backend",
+      "label": "Application runner",
+      "sublabel": "History / facts / checks / limits"
+    },
+    {
+      "id": "inputs",
+      "type": "database",
+      "label": "Private inputs",
+      "sublabel": "Facts / answers / documents"
+    },
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Isolated browser",
+      "sublabel": "Supported forms / exact answers"
+    },
+    {
+      "id": "employer",
+      "type": "external",
+      "label": "Employer form",
+      "sublabel": "Allowed application host"
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "Application state",
+      "sublabel": "Attempts / receipts / recovery"
+    },
+    {
+      "id": "tracker",
+      "type": "database",
+      "label": "Local tracker",
+      "sublabel": "Application history / follow-ups"
+    },
+    {
+      "id": "model",
+      "type": "external",
+      "label": "Optional model",
+      "sublabel": "Explicit HTTP fact ranking"
+    }
+  ],
+  "connections": [
+    {
+      "id": "lead-import",
+      "from": "leads",
+      "to": "discovery",
+      "label": "Collect leads"
+    },
+    {
+      "id": "queue-export",
+      "from": "discovery",
+      "to": "queue",
+      "label": "Verified roles"
+    },
+    {
+      "id": "queue-import",
+      "from": "queue",
+      "to": "application",
+      "label": "Separate command"
+    },
+    {
+      "id": "private-read",
+      "from": "inputs",
+      "to": "application",
+      "label": "Local inputs"
+    },
+    {
+      "id": "browser-fill",
+      "from": "application",
+      "to": "browser",
+      "label": "Enabled + checked"
+    },
+    {
+      "id": "submit",
+      "from": "browser",
+      "to": "employer",
+      "label": "One submit click",
+      "variant": "emphasis"
+    },
+    {
+      "id": "outcome",
+      "from": "browser",
+      "to": "application",
+      "label": "Receipt or stop"
+    },
+    {
+      "id": "persist",
+      "from": "application",
+      "to": "state",
+      "label": "Persist attempts"
+    },
+    {
+      "id": "history",
+      "from": "tracker",
+      "to": "application",
+      "label": "Check history"
+    },
+    {
+      "id": "reconcile",
+      "from": "application",
+      "to": "tracker",
+      "label": "Receipt via CLI"
+    },
+    {
+      "id": "rank",
+      "from": "application",
+      "to": "model",
+      "label": "Opt-in ranking",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Separate workflows",
+      "items": [
+        "Search output remains unverified until official employer verification.",
+        "Discovery owns state/discovery; application owns state/application.",
+        "The versioned candidate queue is the only discovery-to-application handoff."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Before a send",
+      "items": [
+        "autoSubmit defaults to false. Missing facts, unknown questions and unsupported forms stop for input.",
+        "Use reviewed documents or prepare and check documents from permitted factual inputs.",
+        "Model ranking is optional and cannot invent personal claims or form answers."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Durable outcomes",
+      "items": [
+        "History, aliases, limits and a root lock prevent duplicate attempts.",
+        "Persist the attempt before clicking submit. With generated documents, guard the native POST and require a fresh receipt. Reviewed supplied documents use the configured success marker.",
+        "An uncertain outcome becomes submission-unknown and cannot retry automatically. Reconciliation retries do not resubmit."
+      ]
+    }
+  ]
+}

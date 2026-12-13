@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test runner/tests/*.test.mjs discovery/tests/*.test.mjs tests/*.test.mjs",
+    "test:python": "python -m unittest discover -s scripts -p \"test_*.py\""
+  },
+  "optionalDependencies": {
+    "playwright": "1.66.0"
+  },
+  "dependencies": {
+    "parse5": "8.1.1",
+    "unpdf": "3.1.0",
+    "yaml": "2.9.1"
+  },
+  "name": "autoapplier",
+  "version": "0.1.0"
+}

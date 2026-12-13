@@ -1,0 +1,5 @@
+# Optional Python discovery collectors and their test dependencies.
+python-jobspy==1.5.0
+requests
+PyYAML
+pandas

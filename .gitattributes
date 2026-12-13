@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Preserve upstream-generated viewer assets without source whitespace lint.
+docs/architecture.html whitespace=-blank-at-eol
+docs/architecture.svg whitespace=-blank-at-eol
